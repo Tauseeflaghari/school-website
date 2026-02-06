@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Staff - GGPS Dinga Korai</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+        
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+        
+        body {
+            background: #020617; color: white; min-height: 100vh;
+            display: flex; flex-direction: column; overflow-x: hidden;
+        }
+
+        /* --- Responsive Header --- */
+        header {
+            min-height: 80px; height: auto; background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(15px);
+            display: flex; align-items: center; padding: 10px 5%; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: sticky; top: 0; z-index: 100; flex-wrap: wrap; gap: 15px;
+        }
+        .logo-area img { height: 50px; width: 50px; border-radius: 50%; border: 2px solid #7f5af0; flex-shrink: 0; }
+        .school-info { flex: 1; min-width: 200px; }
+        .school-name { font-size: clamp(12px, 3vw, 16px); font-weight: 800; color: #fff; letter-spacing: 1px; line-height: 1.4; }
+        .back-home { 
+            color: #7f5af0; text-decoration: none; font-weight: bold; font-size: 13px; 
+            border: 1px solid #7f5af0; padding: 6px 15px; border-radius: 50px; 
+            transition: 0.3s; white-space: nowrap;
+        }
+        .back-home:hover { background: #7f5af0; color: white; }
+
+        /* --- Hero Section --- */
+        .hero { text-align: center; padding: clamp(40px, 8vw, 60px) 20px; }
+        .hero h1 { font-size: clamp(28px, 8vw, 40px); font-weight: 800; background: linear-gradient(90deg, #7f5af0, #2cb67d); -webkit-background-clip: text; color: transparent; }
+        .hero p { opacity: 0.6; margin-top: 10px; font-size: clamp(14px, 4vw, 16px); }
+
+        /* --- Staff Grid Responsive --- */
+        .staff-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px; padding: 0 5% 60px 5%;
+            max-width: 1300px; margin: 0 auto; width: 100%;
+        }
+
+        .staff-card {
+            background: rgba(255,255,255,0.03); border-radius: 30px; padding: 30px;
+            border: 1px solid rgba(255,255,255,0.08); text-align: center;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative; overflow: hidden;
+        }
+        .staff-card:hover { 
+            transform: translateY(-10px); border-color: #7f5af0; 
+            background: rgba(127, 90, 240, 0.05);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+        }
+
+        .staff-img {
+            width: 120px; height: 120px; border-radius: 50%;
+            object-fit: cover; border: 4px solid #7f5af0;
+            margin: 0 auto 20px auto; padding: 5px; background: #0f172a;
+        }
+
+        .staff-name { font-size: 22px; font-weight: 800; color: white; margin-bottom: 5px; }
+        .staff-pos { 
+            color: #2cb67d; font-size: 12px; font-weight: 700; 
+            text-transform: uppercase; letter-spacing: 2px; margin-bottom: 20px;
+        }
+
+        .contact-details {
+            background: rgba(0,0,0,0.2); border-radius: 15px; padding: 15px;
+            margin-bottom: 20px; font-size: 14px; line-height: 1.8;
+        }
+        .contact-item { display: flex; align-items: center; justify-content: center; gap: 8px; opacity: 0.8; word-break: break-all; }
+
+        .call-now {
+            display: block; width: 100%; padding: 12px; background: #7f5af0;
+            color: white; text-decoration: none; border-radius: 15px;
+            font-weight: 800; font-size: 14px; transition: 0.3s;
+        }
+        .call-now:hover { background: #2cb67d; }
+
+        /* --- Footer --- */
+        footer { text-align: center; padding: 40px 20px; opacity: 0.4; font-size: 11px; border-top: 1px solid rgba(255,255,255,0.05); line-height: 1.6; }
+
+        /* Mobile Specific */
+        @media (max-width: 480px) {
+            .staff-grid { grid-template-columns: 1fr; }
+            header { justify-content: center; text-align: center; }
+            .school-info { width: 100%; order: 3; }
+            .back-home { order: 2; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area"><img id="viewLogo" src="https://via.placeholder.com/60" alt="Logo"></div>
+        <div class="school-info">
+            <div class="school-name">DEVELOPED BY TAUSEEF AJMAL LAGHARI</div>
+        </div>
+        <a href="index.html" class="back-home">🏠 Home</a>
+    </header>
+
+    <section class="hero">
+        <h1>Our Faculty & Staff</h1>
+        <p>The pillars of our excellence and academic growth.</p>
+    </section>
+
+    <div class="staff-grid" id="publicStaffList"></div>
+
+    <footer>
+        GOVERNMENT GIRLS PRIMARY SCHOOL DINGA KORAI<br>
+        EMIS CODE: 32340006 | &copy; 2026 Management System
+    </footer>
+
+    <script>
+        /* LOGIC REMAINS 100% SAME */
+        window.onload = function() {
+            const staffDB = JSON.parse(localStorage.getItem('school_staff')) || [];
+            const display = document.getElementById('publicStaffList');
+            const savedLogo = localStorage.getItem('savedLogo');
+
+            if(savedLogo) document.getElementById('viewLogo').src = savedLogo;
+
+            if(staffDB.length === 0) {
+                display.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align:center; padding: 80px 20px;">
+                        <p style="opacity:0.5; font-size:18px;">Staff directory is being updated...</p>
+                    </div>
+                `;
+                return;
+            }
+
+            display.innerHTML = staffDB.map(member => `
+                <div class="staff-card">
+                    <img src="${member.image || 'https://via.placeholder.com/130'}" class="staff-img" alt="${member.name}">
+                    <div class="staff-name">${member.name}</div>
+                    <div class="staff-pos">${member.position}</div>
+                    
+                    <div class="contact-details">
+                        <div class="contact-item">📞 ${member.phone}</div>
+                        ${member.email ? `<div class="contact-item">📧 ${member.email}</div>` : ''}
+                    </div>
+
+                    <a href="tel:${member.phone}" class="call-now">CONTACT TEACHER</a>
+                </div>
+            `).join('');
+        };
+    </script>
+</body>
+</html>

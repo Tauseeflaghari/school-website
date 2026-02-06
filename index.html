@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GGPS Dinga Korai - Portal</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+        /* Base Styles */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            min-height: 100vh; background: linear-gradient(180deg, #0f172a, #020617);
+            color: white; overflow-x: hidden; display: flex; flex-direction: column;
+        }
+
+        /* Animated Particles */
+        .particle {
+            position: absolute; width: 4px; height: 4px; background: #ffffff33;
+            border-radius: 50%; animation: move 15s linear infinite; z-index: 0;
+        }
+        @keyframes move { from { transform: translateY(110vh); } to { transform: translateY(-10vh); } }
+
+        /* Header Section */
+        header {
+            min-height: 90px; background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(20px);
+            display: flex; align-items: center; padding: 15px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 10; flex-wrap: wrap; gap: 10px;
+        }
+        .logo-area img { height: 60px; width: 60px; border-radius: 50%; border: 2px solid #7f5af0; object-fit: cover; }
+        .school-info { margin-left: 10px; flex: 1; min-width: 200px; }
+        .school-name { font-size: clamp(16px, 4vw, 20px); font-weight: 800; background: linear-gradient(90deg, #7f5af0, #2cb67d); -webkit-background-clip: text; color: transparent; }
+        .emis-code { font-size: 12px; font-weight: 600; color: #2cb67d; background: rgba(44, 182, 125, 0.1); padding: 6px 15px; border-radius: 50px; border: 1px solid rgba(44, 182, 125, 0.3); white-space: nowrap; }
+
+        /* Sidebar & Navigation */
+        .main-wrapper { display: flex; flex: 1; z-index: 5; overflow: hidden; }
+        nav { 
+            width: 280px; background: rgba(255, 255, 255, 0.02); 
+            border-right: 1px solid rgba(255, 255, 255, 0.05); 
+            padding: 20px; display: flex; flex-direction: column; gap: 12px; 
+            transition: 0.3s;
+        }
+
+        .action {
+            width: 100%; padding: 15px; font-size: 15px; border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.15); background: transparent;
+            color: white; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: 0.4s; position: relative; overflow: hidden;
+        }
+        .action:hover { background: rgba(127, 90, 240, 0.1); transform: translateX(8px); border-color: #7f5af0; }
+
+        /* Content Display */
+        .content-area { flex: 1; padding: 20px; display: flex; justify-content: center; align-items: flex-start; overflow-y: auto; }
+        .display-container {
+            width: 100%; max-width: 1000px; min-height: 100%; border-radius: 30px; background: rgba(255,255,255,0.03); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1); display: flex; flex-direction: column; justify-content: flex-start; align-items: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5); padding: clamp(20px, 5vw, 40px); text-align: center;
+        }
+
+        /* Home Info Cards Styling */
+        .info-card { background: rgba(255,255,255,0.05); width: 100%; padding: 20px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; text-align: left; }
+        .day-box { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px; }
+
+        /* Login UI */
+        .admin-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(2, 6, 23, 0.95); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+        .login-card { width: 100%; max-width: 400px; padding: 30px; background: rgba(255,255,255,0.05); border-radius: 30px; border: 1px solid rgba(255,255,255,0.1); }
+        .inp { width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.3); color: white; outline: none; }
+        .captcha-row { display: flex; align-items: center; gap: 15px; padding: 12px; background: rgba(255,255,255,0.02); border-radius: 15px; margin-bottom: 20px; cursor: pointer; border: 1px solid rgba(255,255,255,0.1); }
+        #tickBox { width: 22px; height: 22px; border: 2px solid #7f5af0; border-radius: 5px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+
+        /* RESPONSIVE MEDIA QUERIES */
+        @media (max-width: 900px) {
+            .main-wrapper { flex-direction: column; overflow-y: auto; }
+            nav { width: 100%; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.05); padding: 15px; }
+            .content-area { overflow-y: visible; }
+            nav button { font-size: 13px; padding: 10px 15px; }
+        }
+
+        @media (max-width: 480px) {
+            header { padding: 10px; justify-content: center; text-align: center; }
+            .school-info { margin-left: 0; margin-bottom: 5px; }
+            .logo-area { width: 100%; display: flex; justify-content: center; }
+            .display-container { padding: 20px 15px; border-radius: 15px; }
+            .action { font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area"><img id="headerLogo" src="https://via.placeholder.com/150" alt="Logo"></div>
+        <div class="school-info"><div class="school-name">DEVELOPED BY TAUSEEF AJMAL LAGHARI - ////////////////</div></div>
+        <div class="emis-code">EMIS: -------</div>
+    </header>
+
+    <div class="main-wrapper">
+        <nav>
+            <button class="action" onclick="loadContent('home')">🏠 Home</button>
+            <button class="action" onclick="window.location.href='suggestions.html'">📝 Suggestions </button>
+            <button class="action" onclick="showResultOptions()">🏆 Result Portal</button>
+            <button class="action" onclick="window.location.href='user_gallery.html'">🖼️ Gallery</button>
+            <button class="action" onclick="window.location.href='user_staff.html'">📞 Contact Us</button>
+            
+            <div style="margin-top: auto; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; display: flex; flex-direction: column; gap: 10px;">
+                <button class="action" onclick="openLogin('teacher', 'main')" style="border-color: #2cb67d; color: #2cb67d;">👨‍🏫 Teacher Portal</button>
+                <button class="action" onclick="openLogin('admin', 'main')" style="border-color: #7f5af0; color: #7f5af0;">🛡️ Principal Authority</button>
+            </div>
+        </nav>
+
+        <main class="content-area">
+            <div class="display-container" id="mainDisplay">
+                <div style="text-align: center; padding: 10px; width: 100%;">
+                    <br>
+                    <div style="font-size: clamp(50px, 15vw, 99px); margin-bottom: 10px;">🎓</div>
+                    <br>
+                    <h2 style="font-size: clamp(16px, 4vw, 22px); font-weight: 800; line-height: 1.4; background: linear-gradient(90deg, #fff, #2cb67d); -webkit-background-clip: text; color: transparent; font-style: italic;">
+                        "Education is the most powerful weapon which you can use to change the world."
+                    </h2>
+                    <p style="margin-top: 15px; font-size: 10px; letter-spacing: 2px; color: #7f5af0; font-weight: bold;">
+                        — NELSON MANDELA
+                    </p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="loginOverlay" class="admin-overlay">
+        <div class="login-card">
+            <h2 id="loginTitle" style="margin-bottom: 25px; text-align: center; color: #7f5af0;">Login</h2>
+            <input type="password" id="userInput" class="inp" placeholder="Username" autocomplete="new-password">
+            <input type="password" id="passInput" class="inp" placeholder="Password" autocomplete="new-password">
+            <div class="captcha-row" onclick="handleCaptcha()">
+                <div id="tickBox"><span id="tickMark" style="display:none; color:#2cb67d;">✔</span></div>
+                <span style="font-size: 14px; opacity: 0.8;">I am not a robot</span>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="action" onclick="processLogin()" style="flex: 2; background: rgba(127, 90, 240, 0.2); justify-content: center;">Login</button>
+                <button class="action" onclick="closeLogin()" style="flex: 1; justify-content: center;">Exit</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ALL ORIGINAL JAVASCRIPT FUNCTIONS RETAINED EXACTLY AS PROVIDED */
+        for(let i=0; i<30; i++) {
+            let p = document.createElement("div"); p.className = "particle";
+            p.style.left = Math.random()*100+"%"; p.style.animationDuration = 5+Math.random()*10+"s";
+            document.body.appendChild(p);
+        }
+
+        function formatUserDate(dateStr) {
+            if (!dateStr || dateStr === 'N/A') return 'N/A';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        function loadContent(section) {
+            const display = document.getElementById('mainDisplay');
+            const info = JSON.parse(localStorage.getItem('school_info')) || {};
+
+            if(section === 'home') {
+                let timingContent = "";
+                if(info.showTiming && info.times) {
+                    const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+                    timingContent = `<div class="info-card" style="border-left: 5px solid #7f5af0;">
+                        <h3 style="color:#7f5af0; margin-bottom:10px;">📅 School Weekly Timing</h3>
+                        ${info.times.map((t, i) => `<div class="day-box"><span>${days[i]}</span><b>${t || '---'}</b></div>`).join('')}
+                    </div>`;
+                }
+
+                let holidayContent = "";
+                if(info.showHoliday && info.hName) {
+                    holidayContent = `<div class="info-card" style="border-left: 5px solid #ff4757; background: rgba(255, 71, 87, 0.05);">
+                        <h3 style="color:#ff4757; margin-bottom:10px;">🏖️ ${info.hName}</h3>
+                        <p>Our school will remain closed from <b>${formatUserDate(info.dClose)}</b> and will re-open on <b>${formatUserDate(info.dOpen)}</b>.</p>
+                    </div>`;
+                }
+
+                let uniformContent = "";
+                if(info.showUniform && info.uniform) {
+                    uniformContent = `<div class="info-card" style="border-left: 5px solid #2cb67d;">
+                        <h3 style="color:#2cb67d; margin-bottom:10px;">👕 Uniform Advice</h3>
+                        <p>${info.uniform}</p>
+                    </div>`;
+                }
+
+                display.innerHTML = `
+                    <div style="width: 100%; text-align: left;">
+                        <button onclick="location.reload()" style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:white; padding:8px 15px; border-radius:50px; cursor:pointer; margin-bottom:20px;">← Back to Main</button>
+                        <h1 style="margin-bottom: 25px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; font-size:1.5rem;">School Information Board</h1>
+                        ${timingContent}
+                        ${holidayContent}
+                        ${uniformContent}
+                        ${!timingContent && !holidayContent && !uniformContent ? '<p style="text-align:center; opacity:0.5;">No active bulletins at the moment.</p>' : ''}
+                    </div>
+                `;
+
+                if(info.showAlerts && info.alerts) {
+                    info.alerts.forEach((msg, idx) => {
+                        if(msg.trim()) setTimeout(() => alert("📢 IMPORTANT ALERT:\n" + msg.trim()), 600 * (idx + 1));
+                    });
+                }
+
+            } else {
+                display.innerHTML = `
+                    <div style="width: 100%; text-align: left;">
+                        <button onclick="location.reload()" style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:white; padding:8px 15px; border-radius:50px; cursor:pointer; margin-bottom:20px;">← Back</button>
+                        <h1>${section.toUpperCase()}</h1>
+                        <p style="opacity:0.5; margin-top:20px;">Content is loading from secure servers...</p>
+                    </div>`;
+            }
+        }
+
+        let isVerified = false;
+        let currentMode = "";
+        let currentOrigin = "";
+
+        function showResultOptions() {
+            const display = document.getElementById('mainDisplay');
+            display.innerHTML = `
+                <div style="text-align: center; width: 100%;">
+                    <button onclick="location.reload()" style="background:none; border:1px solid rgba(255,255,255,0.2); color:white; padding:8px 15px; border-radius:50px; cursor:pointer; margin-bottom:20px; float:left;">← Back</button>
+                    <div style="clear:both;"></div>
+                    <h2 style="color: #7f5af0; margin-bottom: 25px;">CHOOSE RESULT PORTAL</h2>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; max-width: 800px; margin: 0 auto;">
+                        <div onclick="window.location.href='user_result.html'" class="action" style="flex-direction:column; padding:30px; border-radius:20px; border:1px solid #2cb67d; background:rgba(44,182,125,0.05)">
+                            <span style="font-size: 40px;">🎓</span>
+                            <h4>STUDENT VIEW</h4>
+                        </div>
+                        <div onclick="openLogin('admin', 'result_only')" class="action" style="flex-direction:column; padding:30px; border-radius:20px; border:1px solid #ff4757; background:rgba(255,71,87,0.05)">
+                            <span style="font-size: 40px;">🛡️</span>
+                            <h4>PRINCIPAL CONTROL</h4>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openLogin(mode, origin) {
+            currentMode = mode; currentOrigin = origin;
+            document.getElementById('loginOverlay').style.display = 'flex';
+            document.getElementById('loginTitle').innerText = (mode==='admin') ? "Principal Login" : "Teacher Login";
+            isVerified = false; document.getElementById('tickMark').style.display = 'none';
+            document.getElementById('userInput').value = ""; document.getElementById('passInput').value = "";
+        }
+
+        function closeLogin() { document.getElementById('loginOverlay').style.display = 'none'; }
+        function handleCaptcha() { isVerified = true; document.getElementById('tickMark').style.display = 'block'; }
+
+        function processLogin() {
+            const u = document.getElementById('userInput').value;
+            const p = document.getElementById('passInput').value;
+            if(!isVerified) { alert("Check the robot box!"); return; }
+            if(currentMode === 'admin') {
+                if(u === "admin" && p === "123") {
+                    window.location.href = (currentOrigin === 'result_only') ? "admin_approval.html" : "admin_dashboard.html";
+                } else { alert("Admin access denied!"); }
+            } else {
+                const db = JSON.parse(localStorage.getItem('teacher_db')) || [];
+                const t = db.find(x => x.user === u && x.pass === p);
+                if(t) {
+                    localStorage.setItem('activeTeacher', JSON.stringify(t));
+                    window.location.href = (currentOrigin === 'result_only') ? "teacher_result_entry.html" : "teacher_portal.html";
+                } else { alert("Teacher login failed!"); }
+            }
+        }
+
+        window.onload = function() {
+            const savedLogo = localStorage.getItem('savedLogo');
+            if (savedLogo) document.getElementById('headerLogo').src = savedLogo;
+        };
+    </script>
+</body>
+</html>

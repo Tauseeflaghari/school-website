@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suggestions - GGPS Dinga Korai</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(180deg,#0f172a,#020617);
+            display: flex; align-items: center; justify-content: center;
+            color: white; overflow-x: hidden; padding: clamp(10px, 4vw, 20px);
+        }
+
+        /* Animated Particles */
+        .particle {
+            position: absolute; width: 5px; height: 5px;
+            background: #ffffff33; border-radius: 50%;
+            animation: move 10s linear infinite; z-index: 0;
+        }
+        @keyframes move { from { transform: translateY(100vh); } to { transform: translateY(-10vh); } }
+
+        /* Main Container Responsive */
+        .wrapper {
+            width: 100%; max-width: 700px; 
+            padding: clamp(20px, 6vw, 40px);
+            border-radius: 30px; background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(25px); border: 1px solid rgba(255,255,255,0.1);
+            text-align: center; z-index: 10;
+        }
+
+        .logo { 
+            font-size: clamp(24px, 8vw, 32px); 
+            font-weight: 800; 
+            background: linear-gradient(90deg,#7f5af0,#2cb67d); 
+            -webkit-background-clip: text; 
+            color: transparent; 
+            margin-bottom: 10px; 
+        }
+
+        /* Input Styles Responsive */
+        .form-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+            gap: 15px; 
+            margin-bottom: 15px; 
+        }
+        
+        .action {
+            width: 100%; padding: 15px; font-size: 15px; border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.2); background: transparent;
+            color: white; cursor: pointer; transition: 0.4s; outline: none;
+        }
+
+        .action:focus { border-color: #7f5af0; background: rgba(127, 90, 240, 0.05); }
+
+        /* Suggestion Box Responsive */
+        .sug-textarea {
+            width: 100%; height: clamp(150px, 30vh, 180px); border-radius: 20px; padding: 20px;
+            background: #ffffff; color: #0f172a; border: none;
+            font-size: 16px; font-weight: 500; resize: none; margin-top: 10px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .btn-row { 
+            display: flex; 
+            gap: 15px; 
+            margin-top: 25px; 
+            flex-wrap: wrap; 
+        }
+        
+        /* Ensure buttons take full width on mobile if needed */
+        .btn-row .action { flex: 1; min-width: 120px; }
+
+        .submit-btn { background: linear-gradient(90deg,#7f5af0,#2cb67d); border: none; font-weight: 700; }
+        .submit-btn:hover { transform: scale(1.03); box-shadow: 0 10px 20px rgba(127, 90, 240, 0.3); }
+
+        /* History Section */
+        #history-section { display: none; text-align: left; margin-top: 20px; }
+        .msg-card {
+            background: rgba(255,255,255,0.03); padding: 20px; border-radius: 20px;
+            margin-bottom: 15px; border-left: 5px solid #2cb67d; position: relative;
+        }
+
+        .status-badge {
+            float: right; font-size: 11px; padding: 4px 10px; border-radius: 10px;
+            text-transform: uppercase; font-weight: 800;
+        }
+
+        .reply-box {
+            background: rgba(44, 182, 125, 0.1); padding: 12px;
+            border-radius: 12px; margin-top: 10px; color: #2cb67d; font-size: 14px;
+        }
+
+        /* Adjustments for extra small screens */
+        @media (max-width: 480px) {
+            .btn-row { flex-direction: column; }
+            .btn-row .action { width: 100%; }
+            .status-badge { float: none; display: inline-block; margin-bottom: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <div id="compose-section">
+            <div class="logo">SUGGESTION PORTAL</div>
+            <p style="opacity: 0.6; margin-bottom: 30px;">Notice: This is a public message with secret Identity.</p>
+
+            <div class="form-grid">
+                <input type="text" id="userName" class="action" placeholder="Your Name*">
+                <input type="number" id="userMobile" class="action" placeholder="Mobile No*">
+            </div>
+            <div class="form-grid">
+                <input type="email" id="userEmail" class="action" placeholder="Email (Optional)">
+                <input type="text" id="userSub" class="action" placeholder="Subject (Max 10 words)">
+            </div>
+
+            <textarea id="userMsg" class="sug-textarea" placeholder="Describe your suggestion here (Max 200 words)..."></textarea>
+            
+            <div class="btn-row">
+                <button class="action submit-btn" onclick="submitData()">Submit Suggestion</button>
+                <button class="action" onclick="toggleView('history')">📜 History</button>
+                <button class="action" onclick="window.location.href='index.html'" style="border-color: #ff4757;">Back</button>
+            </div>
+        </div>
+
+        <div id="history-section">
+            <div class="logo" style="font-size: 24px;">PUBLIC HISTORY</div>
+            <div id="history-container" style="max-height: 450px; overflow-y: auto; padding-right: 10px;">
+                </div>
+            <button class="action" onclick="toggleView('compose')" style="margin-top: 20px;">Back to Compose</button>
+        </div>
+    </div>
+
+    <script>
+        /* ALL JAVASCRIPT LOGIC REMAINS 100% UNTOUCHED */
+        
+        // Particle Background
+        for(let i=0; i<30; i++) {
+            let p = document.createElement("div");
+            p.className = "particle";
+            p.style.left = Math.random()*100+"%";
+            p.style.animationDuration = 5 + Math.random()*10+"s";
+            document.body.appendChild(p);
+        }
+
+        // Logic
+        let db = JSON.parse(localStorage.getItem('suggestions_db')) || [];
+
+        function submitData() {
+            const name = document.getElementById('userName').value;
+            const mob = document.getElementById('userMobile').value;
+            const email = document.getElementById('userEmail').value;
+            const sub = document.getElementById('userSub').value;
+            const msg = document.getElementById('userMsg').value;
+
+            if(!name || !mob || !msg) return alert("Please fill Name, Mobile and Suggestion Box!");
+
+            const newSug = {
+                id: Date.now(),
+                name: name,
+                mobile: mob,
+                email: email || "N/A",
+                subject: sub || "General",
+                message: msg,
+                status: 'pending',
+                reply: '',
+                hidden: false,
+                seen: false
+            };
+
+            db.push(newSug);
+            localStorage.setItem('suggestions_db', JSON.stringify(db));
+            alert("Suggestion sent to Principal successfully!");
+            location.reload();
+        }
+
+        function toggleView(view) {
+            if(view === 'history') {
+                document.getElementById('compose-section').style.display = 'none';
+                document.getElementById('history-section').style.display = 'block';
+                loadHistory();
+            } else {
+                document.getElementById('compose-section').style.display = 'block';
+                document.getElementById('history-section').style.display = 'none';
+            }
+        }
+
+        function loadHistory() {
+            const container = document.getElementById('history-container');
+            container.innerHTML = '';
+            
+            const visibleData = db.filter(item => !item.hidden);
+
+            if(visibleData.length === 0) {
+                container.innerHTML = '<p style="text-align:center; opacity:0.5;">No history available yet.</p>';
+                return;
+            }
+
+            visibleData.forEach(item => {
+                container.innerHTML += `
+                    <div class="msg-card">
+                        <span class="status-badge" style="background: ${item.status==='pending'?'#f39c12':'#2cb67d'}">${item.status}</span>
+                        <h4 style="color:#7f5af0; margin-bottom:5px;">${item.name}</h4>
+                        <div style="font-size:12px; opacity:0.6; margin-bottom:10px;">Subject: ${item.subject}</div>
+                        <p style="font-size:14px; line-height:1.5;">${item.message}</p>
+                        ${item.reply ? `<div class="reply-box"><b>Principal Reply:</b> ${item.reply}</div>` : ''}
+                    </div>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>

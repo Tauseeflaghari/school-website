@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Gallery - GGPS Dinga Korai</title>
+    <style>
+        :root { --primary: #2cb67d; --bg: #0f172a; }
+        * { margin:0; padding:0; box-sizing:border-box; font-family: 'Inter', sans-serif; }
+        
+        /* Changed to allow flex-direction toggle on mobile */
+        body { background: var(--bg); color: white; min-height: 100vh; display: flex; overflow: hidden; }
+
+        /* Left Side Navigation - Responsive */
+        nav {
+            width: 250px; background: rgba(255, 255, 255, 0.05); 
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex; flex-direction: column; align-items: center; padding: 30px 15px;
+            z-index: 100; flex-shrink: 0;
+        }
+
+        .logo-box img {
+            height: 80px; width: 80px; border-radius: 50%; 
+            border: 2px solid var(--primary); object-fit: cover; margin-bottom: 20px;
+        }
+
+        .back-btn {
+            width: 100%; background: var(--primary); color: #000; 
+            padding: 12px; border-radius: 12px; text-decoration: none; 
+            font-weight: 800; font-size: 14px; text-align: center;
+            transition: 0.3s; display: block;
+        }
+        .back-btn:hover { transform: scale(1.05); background: #239b6a; }
+
+        /* Main Gallery Display Area */
+        .main-gallery { flex: 1; position: relative; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+
+        .slide {
+            position: absolute; inset: 0; opacity: 0; transition: 0.8s ease-in-out;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .slide.active { opacity: 1; }
+        .slide img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+        .nav-btn {
+            position: absolute; top: 0; bottom: 0; width: 60px;
+            background: rgba(255,255,255,0.03); border: none; color: white;
+            cursor: pointer; font-size: 30px; transition: 0.3s;
+            display: flex; align-items: center; justify-content: center; z-index: 50;
+        }
+        .nav-btn:hover { background: rgba(44, 182, 125, 0.3); }
+        .prev { left: 0; }
+        .next { right: 0; }
+
+        .info-box {
+            position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(10px);
+            padding: 15px 30px; border-radius: 50px; text-align: center;
+            border: 1px solid var(--primary); z-index: 60;
+            width: fit-content; min-width: 250px;
+        }
+
+        /* --- Responsive Media Queries --- */
+        @media (max-width: 768px) {
+            body { flex-direction: column; overflow: auto; }
+            
+            nav { 
+                width: 100%; height: auto; border-right: none; 
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1); 
+                padding: 15px; flex-direction: row; justify-content: space-between;
+            }
+            .logo-box img { height: 50px; width: 50px; margin-bottom: 0; margin-right: 15px; }
+            .back-btn { width: auto; padding: 10px 20px; }
+            nav h2, nav p { display: none; } /* Hide text in small header to save space */
+
+            .main-gallery { height: 70vh; width: 100%; }
+            .info-box { bottom: 20px; padding: 10px 20px; font-size: 14px; min-width: 200px; }
+            .nav-btn { width: 45px; font-size: 20px; }
+        }
+
+        @media (max-width: 480px) {
+            .main-gallery { height: 60vh; }
+            .info-box h3 { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div style="display: flex; align-items: center;">
+            <div class="logo-box">
+                <img id="userLogo" src="https://via.placeholder.com/100" alt="School Logo">
+            </div>
+            <h2 style="font-size: 14px; color: var(--primary); text-align: center;">GGPS DINGA KORAI</h2>
+        </div>
+        
+        <a href="index.html" class="back-btn">🏠 HOME</a>
+        
+        <p style="margin-top: auto; font-size: 10px; opacity: 0.4;">Gallery Mode</p>
+    </nav>
+
+    <div class="main-gallery">
+        <div id="slides-wrapper" style="width:100%; height:100%;"></div>
+        
+        <button class="nav-btn prev" onclick="moveSlide(-1)">❮</button>
+        <button class="nav-btn next" onclick="moveSlide(1)">❯</button>
+
+        <div id="caption-holder"></div>
+    </div>
+
+<script>
+    /* JAVASCRIPT LOGIC REMAINS 100% UNCHANGED */
+    let galleryData = JSON.parse(localStorage.getItem('school_gallery')) || [];
+    let currentIdx = 0;
+    let autoInterval;
+
+    function renderGallery() {
+        const wrapper = document.getElementById('slides-wrapper');
+        const captionHolder = document.getElementById('caption-holder');
+        wrapper.innerHTML = '';
+        captionHolder.innerHTML = '';
+
+        if (galleryData.length === 0) {
+            wrapper.innerHTML = `
+                <div class="slide active">
+                    <img src="https://via.placeholder.com/800x500/0f172a/ffffff?text=No+Images+Uploaded+Yet">
+                    <div class="info-box">
+                        <h3 style="color:var(--primary)">Gallery is Empty</h3>
+                        <p style="font-size:12px; opacity:0.8;">Please upload images from Admin Panel</p>
+                    </div>
+                </div>`;
+            return;
+        }
+
+        galleryData.forEach((img, i) => {
+            const slide = document.createElement('div');
+            slide.className = `slide ${i === currentIdx ? 'active' : ''}`;
+            slide.innerHTML = `<img src="${img.src}" style="transform: rotate(${img.rotation || 0}deg)">`;
+            wrapper.appendChild(slide);
+
+            if (i === currentIdx) {
+                captionHolder.innerHTML = `
+                    <div class="info-box">
+                        <h3 style="color:var(--primary)">${img.caption}</h3>
+                        <p style="font-size:12px; opacity:0.8;">📅 ${img.date}</p>
+                    </div>
+                `;
+            }
+        });
+    }
+
+    function moveSlide(step) {
+        if (galleryData.length === 0) return;
+        currentIdx = (currentIdx + step + galleryData.length) % galleryData.length;
+        renderGallery();
+        resetTimer();
+    }
+
+    function startAutoSlide() { 
+        if(galleryData.length > 0) autoInterval = setInterval(() => moveSlide(1), 3000); 
+    }
+    
+    function resetTimer() { clearInterval(autoInterval); startAutoSlide(); }
+
+    window.onload = () => {
+        const savedLogo = localStorage.getItem('savedLogo');
+        if (savedLogo) document.getElementById('userLogo').src = savedLogo;
+        
+        renderGallery();
+        startAutoSlide();
+    };
+</script>
+
+</body>
+</html>

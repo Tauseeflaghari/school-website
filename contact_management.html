@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Management - GGPS Dinga Korai</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+        
+        body {
+            min-height: 100vh; background: linear-gradient(180deg, #0f172a, #020617);
+            color: white; overflow-x: hidden; display: flex; flex-direction: column;
+        }
+
+        /* --- Branding Header --- */
+        header {
+            height: auto; min-height: 90px; background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(20px);
+            display: flex; align-items: center; padding: 15px 30px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 10; flex-wrap: wrap; gap: 15px;
+        }
+        .logo-area img { height: 65px; width: 65px; border-radius: 50%; border: 2px solid #7f5af0; object-fit: cover; }
+        .school-info { flex-grow: 1; min-width: 250px; }
+        .school-name { font-size: clamp(14px, 4vw, 18px); font-weight: 800; background: linear-gradient(90deg, #7f5af0, #2cb67d); -webkit-background-clip: text; color: transparent; text-transform: uppercase; }
+        .emis-code { font-size: 13px; color: #2cb67d; background: rgba(44, 182, 125, 0.1); padding: 5px 15px; border-radius: 50px; border: 1px solid rgba(44, 182, 125, 0.2); }
+
+        .main-wrapper { display: flex; flex: 1; flex-direction: row; }
+        
+        /* --- Sidebar Responsive --- */
+        nav { 
+            width: 260px; background: rgba(255, 255, 255, 0.02); border-right: 1px solid rgba(255, 255, 255, 0.05); 
+            padding: 25px; display: flex; flex-direction: column; gap: 12px; flex-shrink: 0;
+        }
+        .nav-btn {
+            width: 100%; padding: 12px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.1);
+            background: transparent; color: white; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: 0.3s; font-size: 14px;
+        }
+        .nav-btn:hover { background: rgba(127, 90, 240, 0.1); border-color: #7f5af0; transform: translateX(5px); }
+
+        /* --- Content Area Responsive --- */
+        .content { flex: 1; padding: clamp(15px, 4vw, 30px); display: flex; gap: 25px; flex-direction: row; align-items: flex-start; }
+
+        .management-card {
+            flex: 1; min-width: 300px; max-width: 400px; background: rgba(255,255,255,0.05); 
+            padding: 25px; border-radius: 25px; border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .inp-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-size: 12px; color: #7f5af0; font-weight: 600; text-transform: uppercase; }
+        input, select {
+            width: 100%; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.3); color: white; outline: none; font-size: 14px;
+        }
+
+        .action-btn {
+            width: 100%; padding: 14px; background: #7f5af0; color: white; border: none; 
+            border-radius: 50px; cursor: pointer; font-weight: 800; margin-top: 10px; transition: 0.3s;
+        }
+        .action-btn:hover { background: #6b46e5; filter: brightness(1.1); }
+
+        /* --- Table View Responsive --- */
+        .list-card { flex: 2; background: rgba(255,255,255,0.02); border-radius: 25px; padding: 25px; border: 1px solid rgba(255,255,255,0.05); min-width: 0; }
+        .table-wrap { overflow-x: auto; width: 100%; }
+        table { width: 100%; border-collapse: collapse; min-width: 500px; }
+        th { text-align: left; padding: 12px; color: #2cb67d; font-size: 13px; border-bottom: 2px solid rgba(255,255,255,0.1); }
+        td { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: middle; font-size: 14px; }
+
+        .staff-thumb { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid #7f5af0; }
+        .del-btn { color: #ff4757; cursor: pointer; font-weight: bold; font-size: 13px; }
+
+        /* Breakpoints */
+        @media (max-width: 1100px) {
+            .content { flex-direction: column; align-items: stretch; }
+            .management-card { max-width: 100%; width: 100%; }
+        }
+
+        @media (max-width: 850px) {
+            .main-wrapper { flex-direction: column; }
+            nav { width: 100%; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.05); flex-direction: row; overflow-x: auto; white-space: nowrap; padding: 15px; }
+            .nav-btn { width: auto; margin-bottom: 0; }
+            nav div { display: none; } /* Hides logout container on mobile nav row */
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area"><img id="headerLogo" src="https://via.placeholder.com/65" alt="Logo"></div>
+        <div class="school-info">
+            <div class="school-name">DEVELOPED BY TAUSEEF AJJMAL LAGHARI - //////////////</div>
+            <div style="font-size: 11px; opacity: 0.6;">Contact Management </div>
+        </div>
+        <div class="emis-code">EMIS: --------</div>
+    </header>
+
+    <div class="main-wrapper">
+        <nav>
+            <button class="nav-btn" onclick="window.location.href='admin_dashboard.html'">⬅️ Back to Dashboard</button>
+            <button class="nav-btn" onclick="location.reload()">🔄 Refresh List</button>
+            <div style="margin-top: auto;">
+                <button class="nav-btn" onclick="window.location.href='index.html'" style="color: #ff4757; border-color: rgba(255,71,87,0.2);">🚪 Logout</button>
+            </div>
+        </nav>
+
+        <main class="content">
+            <div class="management-card">
+                <h3 style="margin-bottom:20px; color:#7f5af0;">Add Staff Member</h3>
+                
+                <div class="inp-group">
+                    <label>Teacher Picture*</label>
+                    <input type="file" id="staffImg" accept="image/*" style="border:none; padding:0;">
+                </div>
+
+                <div class="inp-group">
+                    <label>Full Name*</label>
+                    <input type="text" id="staffName" placeholder="e.g. Ms. Sumaira">
+                </div>
+
+                <div class="inp-group">
+                    <label>Staff Role*</label>
+                    <select id="staffRole" onchange="toggleRoleFields()">
+                        <option value="Teacher">Teacher / In-charge</option>
+                        <option value="Principal">Principal</option>
+                        <option value="Director">Director</option>
+                    </select>
+                </div>
+
+                <div class="inp-group" id="classField">
+                    <label>In-charge of Class*</label>
+                    <select id="staffClass">
+                        <option value="Nursery">Nursery</option>
+                        <script>for(let i=1; i<=10; i++) document.write(`<option value="Class ${i}">Class ${i}</option>`);</script>
+                    </select>
+                </div>
+
+                <div class="inp-group" id="statusField" style="display:none;">
+                    <label>Designation Title*</label>
+                    <input type="text" id="customStatus" placeholder="e.g. Head Mistress">
+                </div>
+
+                <div class="inp-group">
+                    <label>Contact Number*</label>
+                    <input type="text" id="phone1" placeholder="03xx-xxxxxxx">
+                </div>
+
+                <div class="inp-group">
+                    <label>Email Address</label>
+                    <input type="email" id="staffEmail" placeholder="teacher@school.com">
+                </div>
+
+                <button class="action-btn" onclick="saveMember()">➕ Add to Directory</button>
+            </div>
+
+            <div class="list-card">
+                <h3 style="margin-bottom:20px;">Staff Directory</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Photo</th>
+                                <th>Name</th>
+                                <th>Designation</th>
+                                <th>Contact</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="staffTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        /* ALL JAVASCRIPT LOGIC REMAINS 100% UNTOUCHED */
+        let staffDB = JSON.parse(localStorage.getItem('school_staff')) || [];
+
+        function toggleRoleFields() {
+            const role = document.getElementById('staffRole').value;
+            document.getElementById('classField').style.display = (role === 'Teacher') ? 'block' : 'none';
+            document.getElementById('statusField').style.display = (role !== 'Teacher') ? 'block' : 'none';
+        }
+
+        function saveMember() {
+            const name = document.getElementById('staffName').value;
+            const role = document.getElementById('staffRole').value;
+            const phone = document.getElementById('phone1').value;
+            const email = document.getElementById('staffEmail').value;
+            const imgFile = document.getElementById('staffImg').files[0];
+            
+            let pos = (role === 'Teacher') ? document.getElementById('staffClass').value + " In-charge" : (document.getElementById('customStatus').value || role);
+
+            if(!name || !phone || !imgFile) { alert("Fill all fields and select photo!"); return; }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const member = { id: Date.now(), name, role, position: pos, phone, email, image: e.target.result };
+                staffDB.push(member);
+                localStorage.setItem('school_staff', JSON.stringify(staffDB));
+                renderStaff();
+                alert("Staff added successfully!");
+                location.reload(); // Refresh to clear form
+            };
+            reader.readAsDataURL(imgFile);
+        }
+
+        function renderStaff() {
+            const tbody = document.getElementById('staffTableBody');
+            tbody.innerHTML = staffDB.map(m => `
+                <tr>
+                    <td><img src="${m.image}" class="staff-thumb"></td>
+                    <td><b>${m.name}</b></td>
+                    <td><span style="font-size:12px; color:#7f5af0;">${m.position}</span></td>
+                    <td>${m.phone}</td>
+                    <td><span class="del-btn" onclick="deleteMember(${m.id})">Remove</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteMember(id) {
+            if(confirm("Delete this member?")) {
+                staffDB = staffDB.filter(m => m.id !== id);
+                localStorage.setItem('school_staff', JSON.stringify(staffDB));
+                renderStaff();
+            }
+        }
+
+        window.onload = function() {
+            renderStaff();
+            const savedLogo = localStorage.getItem('savedLogo');
+            if(savedLogo) document.getElementById('headerLogo').src = savedLogo;
+        };
+    </script>
+</body>
+</html>

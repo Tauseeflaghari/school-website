@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Principal Control Panel - GGPS Dinga Korai</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+        :root { --primary: #7f5af0; --secondary: #2cb67d; --danger: #ff4757; --bg: #0f172a; --sidebar: #1e293b; --card: rgba(255, 255, 255, 0.05); }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        
+        /* Layout Adjustments for Responsiveness */
+        body { background: var(--bg); color: white; display: flex; min-height: 100vh; overflow-x: hidden; }
+        
+        .sidebar { 
+            width: 260px; background: var(--sidebar); border-right: 1px solid rgba(255,255,255,0.1); 
+            display: flex; flex-direction: column; padding: 20px; transition: 0.3s;
+        }
+        
+        .nav-link { padding: 12px; color: #94a3b8; text-decoration: none; border-radius: 10px; margin-bottom: 5px; font-size: 14px; transition: 0.3s; display: flex; align-items: center; gap: 10px; }
+        .nav-link:hover, .nav-link.active { background: var(--primary); color: white; }
+        
+        .main-content { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        
+        header { 
+            height: 70px; background: rgba(30, 41, 59, 0.5); display: flex; align-items: center; 
+            justify-content: space-between; padding: 0 30px; border-bottom: 1px solid rgba(255,255,255,0.1);
+            flex-shrink: 0;
+        }
+        
+        .content-body { padding: clamp(15px, 4vw, 30px); overflow-y: auto; flex: 1; }
+        
+        /* Responsive Grid */
+        .class-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        
+        .class-card { background: var(--card); border: 1px solid rgba(255,255,255,0.1); border-radius: 15px; padding: 20px; }
+        .controls-row { display: flex; gap: 10px; margin-top: 15px; }
+        .btn-toggle { flex: 1; padding: 10px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-publish { background: var(--secondary); color: white; }
+        .btn-unpublish { background: var(--danger); color: white; }
+        
+        /* Modal & Fixed Table Styling - Optimized for scroll */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 2000; padding: clamp(10px, 2vw, 20px); }
+        .modal-box { 
+            background: #1e293b; width: 100%; max-width: 1200px; margin: auto; padding: clamp(15px, 3vw, 25px); 
+            border-radius: 15px; max-height: 90vh; overflow-y: auto; border: 1px solid var(--primary); 
+        }
+        
+        .table-responsive { overflow-x: auto; width: 100%; margin-top: 15px; border-radius: 8px; }
+        .data-table { width: 100%; border-collapse: collapse; background: #0f172a; font-size: 13px; min-width: 800px; }
+        .data-table th { background: var(--primary); color: white; padding: 12px; text-align: left; position: sticky; top: 0; white-space: nowrap; z-index: 5; }
+        .data-table td { border: 1px solid rgba(255,255,255,0.1); padding: 8px; }
+        
+        .col-roll { width: 80px; }
+        .col-name { width: 200px; }
+        .col-father { width: 200px; }
+        .col-marks { width: 70px; }
+
+        .data-table input { background: transparent; border: 1px solid #334155; color: white; padding: 6px; border-radius: 4px; width: 100%; outline: none; }
+        .data-table input:focus { border-color: var(--secondary); background: rgba(255,255,255,0.05); }
+
+        /* Media Queries for different screens */
+        @media (max-width: 850px) {
+            body { flex-direction: column; height: auto; overflow-y: visible; }
+            .sidebar { width: 100%; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); }
+            header { padding: 0 15px; font-size: 14px; }
+            .class-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 480px) {
+            header { flex-direction: column; justify-content: center; height: 90px; gap: 5px; }
+            .nav-link { font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h3 style="margin-bottom: 25px; color: var(--secondary);">ADMIN PANEL</h3>
+        <a href="#" class="nav-link active">⚙️ Approval Control</a>
+        <a href="admin_results.html" class="nav-link">🏆 Result Management</a>
+        <a href="index.html" class="nav-link" style="margin-top:auto; color: var(--danger);">🚪 Exit</a>
+    </div>
+
+    <div class="main-content">
+        <header>
+            <div>Status: <span id="syncStatus" style="color: var(--secondary);">● System Online</span></div>
+            <div id="clock" style="font-weight: bold; letter-spacing: 1px; font-size: 18px;">00:00:00</div>
+        </header>
+
+        <div class="content-body">
+            <h2 style="margin-bottom: 20px;">Manual & Auto Approval Center</h2>
+            <div class="class-grid" id="approvalGrid"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="editModal">
+        <div class="modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                <h3 id="modalTitle">Edit Class Data</h3>
+                <button onclick="closeModal()" style="background:var(--danger); border:none; color:white; padding:5px 15px; border-radius:5px; cursor:pointer;">Close X</button>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead><tr id="tableHead"></tr></thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+            <button class="btn-toggle btn-publish" style="width:100%; margin-top:20px; padding:15px;" onclick="saveAllChanges()">💾 SAVE ALL STUDENT RECORDS</button>
+        </div>
+    </div>
+
+    <script>
+        /* ALL JAVASCRIPT LOGIC IS 100% IDENTICAL TO YOURS */
+        let schoolData = JSON.parse(localStorage.getItem('school_data')) || { classes: [] };
+
+        function renderGrid() {
+            const grid = document.getElementById('approvalGrid');
+            grid.innerHTML = "";
+            schoolData.classes.forEach((cls, idx) => {
+                const isLive = !cls.isHidden;
+                grid.innerHTML += `
+                    <div class="class-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h3 style="color:var(--primary)">Class ${cls.name}</h3>
+                            <span style="font-size:10px; padding:3px 8px; border-radius:4px; background:${isLive?'#2cb67d':'#ff4757'}">
+                                ${isLive ? 'PUBLISHED' : 'HIDDEN'}
+                            </span>
+                        </div>
+                        <div style="background:rgba(0,0,0,0.2); padding:10px; border-radius:10px; margin:10px 0; font-size:12px;">
+                            <label>Schedule Publish (Date & Time):</label>
+                            <div style="display:flex; gap:5px; margin-top:5px;">
+                                <input type="date" value="${cls.pubDate || ''}" onchange="updateSched(${idx}, 'pubDate', this.value)" style="width:55%; padding:8px; background:#0f172a; border:1px solid #334155; color:white; border-radius:5px;">
+                                <input type="text" placeholder="HH : MM" value="${cls.pubTime || ''}" oninput="formatTime(this)" onblur="updateSched(${idx}, 'pubTime', this.value)" style="width:45%; padding:8px; background:#0f172a; border:1px solid #334155; color:white; border-radius:5px;">
+                            </div>
+                        </div>
+                        <div class="controls-row">
+                            <button class="btn-toggle ${isLive ? 'btn-unpublish':'btn-publish'}" onclick="toggleManual(${idx})">
+                                ${isLive ? 'Unpublish Now' : 'Publish Now'}
+                            </button>
+                        </div>
+                        <button onclick="openModal(${idx})" style="width:100%; margin-top:10px; background:transparent; border:1px solid #475569; color:white; padding:8px; border-radius:8px; cursor:pointer; font-size:12px;">✏️ Edit Detailed Results</button>
+                    </div>`;
+            });
+        }
+
+        function formatTime(input) {
+            let val = input.value.replace(/\D/g, '').slice(0,4);
+            if(val.length >= 3) input.value = val.slice(0,2) + " : " + val.slice(2,4);
+            else input.value = val;
+        }
+
+        function updateSched(idx, key, val) {
+            schoolData.classes[idx][key] = val;
+            localStorage.setItem('school_data', JSON.stringify(schoolData));
+        }
+
+        function toggleManual(idx) {
+            schoolData.classes[idx].isHidden = !schoolData.classes[idx].isHidden;
+            localStorage.setItem('school_data', JSON.stringify(schoolData));
+            renderGrid();
+        }
+
+        let editingIdx = -1;
+        function openModal(idx) {
+            editingIdx = idx;
+            const cls = schoolData.classes[idx];
+            document.getElementById('modalTitle').innerText = "Class " + cls.name;
+            
+            let head = `<th class="col-roll">Roll</th><th class="col-name">Student Name</th><th class="col-father">Father Name</th>`;
+            if(cls.students[0]?.subjects) {
+                cls.students[0].subjects.forEach(s => head += `<th class="col-marks">${s.name}</th>`);
+            }
+            document.getElementById('tableHead').innerHTML = head;
+
+            let body = "";
+            cls.students.forEach((s, sIdx) => {
+                body += `<tr>
+                    <td class="col-roll"><input type="text" id="r-${sIdx}" value="${s.roll}"></td>
+                    <td class="col-name"><input type="text" id="n-${sIdx}" value="${s.name}"></td>
+                    <td class="col-father"><input type="text" id="f-${sIdx}" value="${s.father || ''}"></td>
+                    ${s.subjects.map((sub, subIdx) => `<td class="col-marks"><input type="number" id="m-${sIdx}-${subIdx}" value="${sub.obt}"></td>`).join('')}
+                </tr>`;
+            });
+            document.getElementById('tableBody').innerHTML = body;
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        function saveAllChanges() {
+            const cls = schoolData.classes[editingIdx];
+            cls.students.forEach((s, sIdx) => {
+                s.roll = document.getElementById(`r-${sIdx}`).value;
+                s.name = document.getElementById(`n-${sIdx}`).value;
+                s.father = document.getElementById(`f-${sIdx}`).value;
+                let tObt = 0;
+                s.subjects.forEach((sub, subIdx) => {
+                    let m = parseFloat(document.getElementById(`m-${sIdx}-${subIdx}`).value) || 0;
+                    sub.obt = m; tObt += m;
+                });
+                s.obt = tObt; s.per = (tObt / s.total) * 100;
+            });
+            localStorage.setItem('school_data', JSON.stringify(schoolData));
+            closeModal();
+            renderGrid();
+            alert("Changes Saved!");
+        }
+
+        function closeModal() { document.getElementById('editModal').style.display = 'none'; }
+
+        setInterval(() => {
+            const now = new Date();
+            const clockStr = now.toLocaleTimeString('en-GB'); 
+            document.getElementById('clock').innerText = clockStr;
+
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const currentDate = `${year}-${month}-${day}`;
+
+            const currentHour = String(now.getHours()).padStart(2, '0');
+            const currentMin = String(now.getMinutes()).padStart(2, '0');
+            const currentTimeFormatted = `${currentHour} : ${currentMin}`;
+
+            let changed = false;
+            schoolData.classes.forEach(cls => {
+                if(cls.pubDate && cls.pubTime && cls.isHidden) {
+                    if (currentDate > cls.pubDate || (currentDate === cls.pubDate && currentTimeFormatted >= cls.pubTime)) {
+                        cls.isHidden = false;
+                        changed = true;
+                    }
+                }
+            });
+
+            if(changed) {
+                localStorage.setItem('school_data', JSON.stringify(schoolData));
+                renderGrid();
+            }
+        }, 1000);
+
+        window.onload = renderGrid;
+    </script>
+</body>
+</html>

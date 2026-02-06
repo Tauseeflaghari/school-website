@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Result Manager - GGPS Dinga Korai</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+        
+        body { background: #0f172a; color: white; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+        
+        header { 
+            height: auto; min-height: 95px; background: rgba(255,255,255,0.05); display: flex; 
+            align-items: center; padding: 15px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); 
+            z-index: 100; flex-wrap: wrap; gap: 15px;
+        }
+        .logo img { height: 60px; width: 60px; border-radius: 50%; border: 2px solid #7f5af0; object-fit: cover; }
+        
+        .main-wrapper { display: flex; flex: 1; flex-direction: row; }
+
+        /* Sidebar Responsive Styling */
+        nav { 
+            width: 240px; background: rgba(255,255,255,0.02); padding: 20px; 
+            border-right: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; 
+            flex-shrink: 0;
+        }
+        
+        .premium-back-btn { 
+            width: 100%; padding: 14px; margin-bottom: 10px; border-radius: 12px; border: none; 
+            background: linear-gradient(135deg, #7f5af0 0%, #2cb67d 100%); color: white; 
+            cursor: pointer; font-weight: 800; text-align: center; 
+            box-shadow: 0 4px 15px rgba(127, 90, 240, 0.3); transition: all 0.3s ease;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            font-size: 13px; letter-spacing: 0.5px; text-decoration: none;
+        }
+        .premium-back-btn:hover { transform: scale(1.03); filter: brightness(1.1); }
+
+        .nav-btn { width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: transparent; color: white; cursor: pointer; text-align: left; transition: 0.3s; font-size: 14px; }
+        .nav-btn:hover { background: rgba(127, 90, 240, 0.2); border-color: #7f5af0; }
+
+        .content { flex: 1; padding: clamp(15px, 4vw, 30px); min-width: 0; }
+        
+        .top-bar { 
+            display: flex; justify-content: space-between; align-items: center; 
+            margin-bottom: 30px; flex-wrap: wrap; gap: 15px; 
+        }
+        
+        .add-class-btn { background: #2cb67d; color: white; border: none; padding: 12px 25px; border-radius: 10px; font-weight: 800; cursor: pointer; transition: 0.3s; white-space: nowrap; }
+
+        /* Responsive Grid */
+        .class-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        
+        .class-box { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 25px; border-radius: 20px; cursor: pointer; transition: 0.3s; position: relative; }
+        .class-box:hover { border-color: #7f5af0; transform: translateY(-5px); }
+        .class-box.hidden-box { opacity: 0.6; border-style: dashed; }
+        .class-box h3 { color: #7f5af0; margin-bottom: 10px; text-transform: uppercase; font-size: 22px; }
+        
+        .box-tools { position: absolute; top: 15px; right: 15px; display: flex; gap: 10px; }
+        .del-class { background: none; border: none; color: #ff4757; cursor: pointer; font-size: 18px; }
+        .hide-class { background: none; border: none; color: #7f5af0; cursor: pointer; font-size: 18px; }
+
+        /* Modal Responsiveness */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 15px; }
+        .modal-content { background: #1e293b; padding: clamp(20px, 5vw, 35px); border-radius: 25px; width: 100%; max-width: 700px; border: 1px solid #334155; max-height: 95vh; overflow-y: auto; }
+        
+        .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px; }
+        input, select { padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: white; width: 100%; font-size: 14px; outline: none; }
+
+        /* Table Responsiveness */
+        .student-list-container { display: none; width: 100%; }
+        .table-wrap { overflow-x: auto; width: 100%; margin-top: 20px; border-radius: 15px; }
+        .student-table { width: 100%; border-collapse: collapse; background: rgba(255,255,255,0.02); min-width: 800px; }
+        .student-table th { background: rgba(127, 90, 240, 0.1); color: #7f5af0; padding: 15px; text-align: left; white-space: nowrap; }
+        .student-table td { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+        .merit-1 { background: rgba(255, 215, 0, 0.1) !important; color: #ffd700; font-weight: bold; }
+        .merit-2 { background: rgba(192, 192, 192, 0.05) !important; color: #c0c0c0; }
+        .merit-3 { background: rgba(205, 127, 50, 0.05) !important; color: #cd7f32; }
+
+        /* Subject Rows */
+        .subject-container { border: 1px solid #334155; padding: clamp(10px, 3vw, 20px); border-radius: 15px; margin-top: 20px; background: rgba(0,0,0,0.2); }
+        .subject-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; flex-wrap: nowrap; }
+        .sub-name { flex: 1; min-width: 100px; }
+
+        /* Breakpoints */
+        @media (max-width: 850px) {
+            .main-wrapper { flex-direction: column; }
+            nav { width: 100%; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.05); flex-direction: row; overflow-x: auto; white-space: nowrap; gap: 10px; padding: 15px; }
+            .premium-back-btn, .nav-btn { width: auto; margin-bottom: 0; }
+        }
+
+        @media (max-width: 480px) {
+            header { justify-content: center; text-align: center; }
+            .logo { width: 100%; display: flex; justify-content: center; }
+            .top-bar { flex-direction: column; text-align: center; }
+            .add-class-btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo"><img id="hLogo" src="https://via.placeholder.com/60"></div>
+    <div style="margin-left: 20px; flex: 1; min-width: 250px;">
+        <h2 style="font-size: clamp(14px, 4vw, 20px); letter-spacing: 1px; color: #7f5af0;">DEVELOPED BY TAUSEEF AJMAL LAGHARI - ////////</h2>
+        <p style="font-size: 11px; opacity: 0.6; letter-spacing: 2px;">EXAMINATION CONTROL SYSTEM</p>
+    </div>
+    <div id="liveClock" style="font-weight: 800; color: #2cb67d; background: rgba(44, 182, 125, 0.1); padding: 8px 15px; border-radius: 50px; font-size: 14px;"></div>
+</header>
+
+<div class="main-wrapper">
+    <nav>
+        <a href="admin_approval.html" class="premium-back-btn">
+            <span>✅</span> APPROVAL CENTER
+        </a>
+        
+        <button class="nav-btn" onclick="window.location.href='admin_dashboard.html'">🏠 Admin Dashboard</button>
+        <button class="nav-btn" onclick="location.reload()">📦 Refresh Boxes</button>
+        <button class="nav-btn" style="color: #ff4757; border-color: #ff4757; margin-top: auto;" onclick="window.location.href='index.html'">🚪 Logout</button>
+    </nav>
+
+    <main class="content">
+        <div id="classesDashboard">
+            <div class="top-bar">
+                <h2>Active Class Boxes</h2>
+                <button class="add-class-btn" onclick="openModal('classModal')">+ Create New Class Box</button>
+            </div>
+            <div id="classGrid" class="class-grid"></div>
+        </div>
+
+        <div id="studentListView" class="student-list-container">
+            <div class="top-bar">
+                <h2 id="currentClassName">Class Students</h2>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="nav-btn" style="width:auto; margin:0;" onclick="goBackToBoxes()">🔙 Close List</button>
+                    <button class="add-class-btn" id="addStudentBtn" onclick="openModal('studentModal')">+ Add Result</button>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="student-table">
+                    <thead>
+                        <tr>
+                            <th>Merit</th>
+                            <th>Name & Father</th>
+                            <th>Roll No</th>
+                            <th>Gender</th>
+                            <th>Obtained/Total</th>
+                            <th>Percentage</th>
+                            <th>Grade</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div id="classModal" class="modal">
+    <div class="modal-content">
+        <h3 style="color: #2cb67d; margin-bottom: 20px;">Setup Class Environment</h3>
+        <div class="input-grid">
+            <input type="text" id="cName" placeholder="Class Name (e.g. 5th)">
+            <input type="text" id="cIncharge" placeholder="Incharge Name">
+            <input type="text" id="cGroup" placeholder="Group">
+            <input type="number" id="cTotal" placeholder="Students Limit">
+            <select id="cSession"></select>
+        </div>
+        <button class="add-class-btn" style="width: 100%; margin-top: 25px;" onclick="saveClass()">Create & Initialize Box</button>
+        <button onclick="closeModal('classModal')" style="width: 100%; background: none; color: gray; border: none; margin-top: 15px; cursor: pointer;">Cancel</button>
+    </div>
+</div>
+
+<div id="studentModal" class="modal">
+    <div class="modal-content" style="max-width: 800px;">
+        <h3 style="color: #7f5af0;" id="studentModalTitle">Add Student Result</h3>
+        <input type="hidden" id="editStudentId">
+        <div class="input-grid">
+            <input type="text" id="sRoll" placeholder="Roll Number">
+            <input type="text" id="sName" placeholder="Student Name">
+            <input type="text" id="sFather" placeholder="Father Name">
+            <select id="sGender">
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+            </select>
+        </div>
+        <div class="subject-container">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px solid #334155; padding-bottom: 10px; align-items: center; gap: 10px;">
+                <b style="color: #2cb67d; font-size: 14px;">Subjects & Marks</b>
+                <button onclick="addSubjectRow()" style="background:#7f5af0; color:white; border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font-size: 12px;">+ Add Subject</button>
+            </div>
+            <div id="rowsList"></div>
+        </div>
+        <button class="add-class-btn" style="width: 100%; margin-top: 25px; background: #7f5af0;" onclick="saveStudentResult()">💾 Save Student Record</button>
+        <button onclick="closeModal('studentModal')" style="width: 100%; background: none; color: gray; border: none; margin-top: 15px; cursor: pointer;">Cancel</button>
+    </div>
+</div>
+
+<script>
+    /* ALL JAVASCRIPT LOGIC REMAINS 100% UNTOUCHED */
+    let schoolData = JSON.parse(localStorage.getItem('school_data')) || { classes: [] };
+    let activeClassIndex = null;
+
+    window.onload = () => {
+        const logo = localStorage.getItem('savedLogo');
+        if(logo) document.getElementById('hLogo').src = logo;
+        
+        const sessionSelect = document.getElementById('cSession');
+        for (let year = 2024; year <= 2030; year++) {
+            let opt = document.createElement('option');
+            opt.value = year; opt.text = year;
+            if(year === 2025) opt.selected = true;
+            sessionSelect.appendChild(opt);
+        }
+        renderClasses();
+    };
+
+    function updateDB() { localStorage.setItem('school_data', JSON.stringify(schoolData)); }
+
+    function saveClass() {
+        const name = document.getElementById('cName').value.trim();
+        if(!name) return;
+        schoolData.classes.push({
+            name: name,
+            incharge: document.getElementById('cIncharge').value || "Not Assigned",
+            group: document.getElementById('cGroup').value || "General",
+            totalLimit: document.getElementById('cTotal').value || "0",
+            session: document.getElementById('cSession').value,
+            students: [],
+            isHidden: false
+        });
+        updateDB(); closeModal('classModal'); renderClasses();
+    }
+
+    function renderClasses() {
+        const grid = document.getElementById('classGrid');
+        grid.innerHTML = '';
+        schoolData.classes.forEach((c, i) => {
+            const count = c.students ? c.students.length : 0;
+            const hideIcon = c.isHidden ? '👁️‍🗨️ (Hidden)' : '👁️ (Public)';
+            const hiddenClass = c.isHidden ? 'hidden-box' : '';
+            grid.innerHTML += `
+                <div class="class-box ${hiddenClass}" onclick="openClass(${i})">
+                    <div class="box-tools">
+                        <button class="hide-class" title="Toggle Visibility" onclick="event.stopPropagation(); toggleHide(${i})">${c.isHidden ? '🙈' : '👁️'}</button>
+                        <button class="del-class" title="Delete" onclick="event.stopPropagation(); deleteClass(${i})">🗑️</button>
+                    </div>
+                    <h3>${c.name}</h3>
+                    <div class="class-info">
+                        <b>Incharge:</b> ${c.incharge}<br>
+                        <b>Students:</b> ${count}<br>
+                        <span style="color:${c.isHidden ? '#ff4757' : '#2cb67d'}">${hideIcon}</span>
+                    </div>
+                </div>`;
+        });
+    }
+
+    function toggleHide(i) {
+        schoolData.classes[i].isHidden = !schoolData.classes[i].isHidden;
+        updateDB(); renderClasses();
+    }
+
+    function openClass(index) {
+        activeClassIndex = index;
+        document.getElementById('classesDashboard').style.display = 'none';
+        document.getElementById('studentListView').style.display = 'block';
+        document.getElementById('currentClassName').innerText = `Class ${schoolData.classes[index].name}`;
+        renderStudents();
+    }
+
+    function saveStudentResult() {
+        const rows = document.querySelectorAll('.subject-row');
+        let tM = 0, tO = 0, subs = [];
+        rows.forEach(r => {
+            let t = Number(r.querySelector('.sub-total').value);
+            let o = Number(r.querySelector('.sub-obt').value);
+            let name = r.querySelector('.sub-name').value;
+            if(name) { tM += t; tO += o; subs.push({ name: name, total: t, obt: o }); }
+        });
+
+        const studentData = {
+            roll: document.getElementById('sRoll').value,
+            name: document.getElementById('sName').value,
+            father: document.getElementById('sFather').value,
+            gender: document.getElementById('sGender').value,
+            total: tM, obt: tO,
+            per: parseFloat(((tO / tM) * 100).toFixed(2)),
+            grade: calculateGrade((tO / tM) * 100),
+            subjects: subs
+        };
+
+        const editId = document.getElementById('editStudentId').value;
+        if (editId !== "") schoolData.classes[activeClassIndex].students[editId] = studentData;
+        else {
+            if(!schoolData.classes[activeClassIndex].students) schoolData.classes[activeClassIndex].students = [];
+            schoolData.classes[activeClassIndex].students.push(studentData);
+        }
+        updateDB(); closeModal('studentModal'); renderStudents();
+    }
+
+    function renderStudents() {
+        const body = document.getElementById('studentBody');
+        body.innerHTML = '';
+        const students = schoolData.classes[activeClassIndex].students || [];
+        students.sort((a, b) => b.obt - a.obt);
+        students.forEach((s, i) => {
+            let rankClass = i === 0 ? "merit-1" : i === 1 ? "merit-2" : i === 2 ? "merit-3" : "";
+            body.innerHTML += `<tr class="${rankClass}">
+                <td>${i+1}${i===0?' 🏆':''}</td>
+                <td><b>${s.name}</b><br><small>${s.father}</small></td>
+                <td>${s.roll}</td><td>${s.gender}</td><td>${s.obt}/${s.total}</td>
+                <td>${s.per}%</td><td>${s.grade}</td>
+                <td class="action-btns">
+                    <button class="edit-btn" onclick="editStudent(${i})">✏️</button>
+                    <button class="del-btn" onclick="deleteStudent(${i})">🗑️</button>
+                </td></tr>`;
+        });
+    }
+
+    function editStudent(idx) {
+        const s = schoolData.classes[activeClassIndex].students[idx];
+        document.getElementById('editStudentId').value = idx;
+        document.getElementById('studentModalTitle').innerText = "Edit Student Result";
+        document.getElementById('sRoll').value = s.roll;
+        document.getElementById('sName').value = s.name;
+        document.getElementById('sFather').value = s.father;
+        document.getElementById('sGender').value = s.gender || "Female";
+        document.getElementById('rowsList').innerHTML = '';
+        if(s.subjects) s.subjects.forEach(sub => addSubjectRow(sub.name, sub.total, sub.obt));
+        openModal('studentModal');
+    }
+
+    function deleteClass(i) { if(confirm("Delete Class Box?")) { schoolData.classes.splice(i,1); updateDB(); renderClasses(); } }
+    function deleteStudent(idx) { if(confirm("Delete Record?")) { schoolData.classes[activeClassIndex].students.splice(idx, 1); updateDB(); renderStudents(); } }
+    function goBackToBoxes() { activeClassIndex = null; document.getElementById('studentListView').style.display = 'none'; document.getElementById('classesDashboard').style.display = 'block'; renderClasses(); }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; document.getElementById('editStudentId').value = ""; }
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; if(id==='studentModal' && document.getElementById('editStudentId').value === "") { document.getElementById('rowsList').innerHTML=''; addSubjectRow(); } }
+    function addSubjectRow(n='', t=100, o='') {
+        const div = document.createElement('div');
+        div.className = 'subject-row';
+        div.innerHTML = `<input type="text" placeholder="Subject" class="sub-name" value="${n}"><input type="number" class="sub-total" value="${t}" style="width:70px"><input type="number" class="sub-obt" value="${o}" style="width:80px"><button onclick="this.parentElement.remove()" style="color:red; background:none; border:none; cursor:pointer; font-size:20px;">&times;</button>`;
+        document.getElementById('rowsList').appendChild(div);
+    }
+    function calculateGrade(p) { if(p >= 90) return 'A+'; if(p >= 80) return 'A'; if(p >= 70) return 'B'; if(p >= 60) return 'C'; if(p >= 50) return 'D'; return 'F'; }
+    setInterval(() => { document.getElementById('liveClock').innerText = new Date().toLocaleTimeString(); }, 1000);
+</script>
+</body>
+</html>

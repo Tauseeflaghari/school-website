@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Principal Dashboard - GGPS Dinga Korai</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+        
+        /* Base Layout Fixes for Responsiveness */
+        body {
+            min-height: 100vh; background: linear-gradient(180deg, #0f172a, #020617);
+            color: white; overflow-x: hidden; display: flex; flex-direction: column;
+        }
+
+        header {
+            min-height: 95px; background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(20px);
+            display: flex; align-items: center; padding: 0 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 10; flex-wrap: wrap; gap: 15px;
+        }
+
+        .logo-container { position: relative; cursor: pointer; transition: 0.3s; flex-shrink: 0; }
+        .logo-container img { height: 60px; width: 60px; border-radius: 50%; border: 2px solid #7f5af0; object-fit: cover; }
+        .logo-hint { position: absolute; bottom: 0; right: 0; background: #7f5af0; color: white; font-size: 10px; padding: 3px; border-radius: 50%; border: 2px solid #0f172a; }
+        
+        .school-info { flex-grow: 1; min-width: 200px; }
+        .school-name { font-size: 18px; font-weight: 800; background: linear-gradient(90deg, #7f5af0, #2cb67d); -webkit-background-clip: text; color: transparent; letter-spacing: 0.5px; }
+        
+        .emis-code { font-size: 12px; color: #2cb67d; background: rgba(44, 182, 125, 0.1); padding: 5px 12px; border-radius: 50px; border: 1px solid rgba(44, 182, 125, 0.3); font-weight: 600; white-space: nowrap; }
+
+        .main-wrapper { display: flex; flex: 1; flex-direction: row; }
+
+        /* Sidebar Responsive Styling */
+        nav { 
+            width: 240px; background: rgba(255, 255, 255, 0.02); border-right: 1px solid rgba(255, 255, 255, 0.05); 
+            padding: 20px; display: flex; flex-direction: column; gap: 10px; 
+        }
+
+        .nav-btn { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: white; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 10px; transition: 0.3s; font-size: 14px; }
+        
+        .dashboard-content { flex: 1; padding: clamp(15px, 5vw, 40px); display: flex; flex-direction: column; }
+        
+        /* Responsive Grid Adjustments */
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+            gap: 20px; padding-bottom: 20px; 
+        }
+
+        .card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 25px; padding: 25px; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: 0.4s ease; text-decoration: none; color: inherit; cursor: pointer; }
+        .card:hover { background: rgba(255, 255, 255, 0.07); transform: translateY(-5px); border-color: #7f5af0; }
+        .card-icon { font-size: 35px; margin-bottom: 12px; }
+        .card-title { font-size: 18px; font-weight: 700; margin-bottom: 5px; text-align: center; }
+        .card-desc { font-size: 12px; opacity: 0.5; text-align: center; line-height: 1.4; }
+        
+        .logout-btn { background: rgba(255, 71, 87, 0.15); color: #ff4757; border: 1px solid #ff4757; padding: 12px 20px; border-radius: 50px; cursor: pointer; font-weight: 700; transition: 0.3s; width: 100%; text-align: center; }
+        
+        /* Bulletin Modal UI - Enhanced for Mobile */
+        #bulletinEditor { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 100; justify-content: center; align-items: center; padding: 15px; }
+        .editor-container { background: #161b22; width: 100%; max-width: 800px; padding: 20px; border-radius: 20px; border: 1px solid #7f5af0; max-height: 90vh; overflow-y: auto; position: relative; }
+        .section-box { background: rgba(255,255,255,0.03); padding: 15px; border-radius: 15px; margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.05); }
+        .flex-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        
+        .switch { position: relative; width: 44px; height: 22px; flex-shrink: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ff4757; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #2cb67d; }
+        input:checked + .slider:before { transform: translateX(22px); }
+        
+        .inp { width: 100%; background: #000; border: 1px solid #333; color: white; padding: 10px; border-radius: 8px; margin-top: 5px; outline: none; font-size: 14px; }
+        
+        /* Day Grid for Mobile */
+        .day-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 10px; }
+        .save-btn { background: #7f5af0; color: white; padding: 15px; border-radius: 50px; width: 100%; border: none; font-weight: 800; cursor: pointer; margin-top: 10px; }
+
+        /* Media Queries for Small Screens */
+        @media (max-width: 768px) {
+            .main-wrapper { flex-direction: column; }
+            nav { width: 100%; border-right: none; border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding: 15px; flex-direction: row; overflow-x: auto; white-space: nowrap; }
+            .nav-btn { width: auto; padding: 10px 15px; }
+            .logout-btn { width: auto; }
+            header { height: auto; padding: 15px 20px; }
+            .school-name { font-size: 16px; }
+        }
+        
+        @media (max-width: 480px) {
+            .grid { grid-template-columns: 1fr; }
+            .day-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-container" onclick="document.getElementById('fileInput').click()">
+            <img id="logoDisplay" src="https://via.placeholder.com/100" alt="School Logo">
+            <span class="logo-hint">✎</span>
+            <input type="file" id="fileInput" accept="image/*" onchange="uploadLogo(this)" style="display:none">
+        </div>
+        <div class="school-info">
+            <div class="school-name">PRINCIPAL - DASHBOARD</div>
+        </div>
+        <div class="emis-code">EMIS CODE: ----------</div>
+    </header>
+
+    <div class="main-wrapper">
+        <nav>
+            <button class="nav-btn" onclick="location.reload()">🏠 Home</button>
+            <button class="logout-btn" onclick="window.location.href='index.html'">LOGOUT</button>
+            <div style="margin-top:auto; font-size: 11px; opacity: 0.3; text-align: center;" class="panel-version">Principal Access Panel v1.0</div>
+        </nav>
+
+        <main class="dashboard-content">
+            <div class="grid">
+                <a href="admin_suggestions.html" class="card" style="position: relative;">
+                    <div id="badgeCount" style="display: none; position: absolute; top: 20px; right: 20px; background: #ff4757; color: white; min-width: 25px; height: 25px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; border: 2px solid #0f172a;">0</div>
+                    <span class="card-icon">📝</span>
+                    <span class="card-title">Suggestions</span>
+                    <span class="card-desc">Read, Reply and Manage user feedback</span>
+                    
+                    <div style="margin-top: 15px; font-size: 10px; background: rgba(127, 90, 240, 0.2); padding: 5px 10px; border-radius: 5px; color: #7f5af0; font-weight: bold;">MANAGE SUGGESTIONS</div>
+                </a>
+
+                <div class="card" onclick="window.location.href='admin_results.html'">
+                    <span class="card-icon">🏆</span>
+                    <span class="card-title">Results Management</span>
+                    <span class="card-desc">Create Classes & Student Result Cards</span>
+                    <div style="margin-top: 15px; font-size: 10px; background: rgba(127, 90, 240, 0.2); padding: 5px 10px; border-radius: 5px; color: #7f5af0; font-weight: bold;">OPEN PORTAL</div>
+                </div>
+
+                <div class="card" onclick="window.location.href='admin_gallery.html'">
+                    <span class="card-icon">🖼️</span>
+                    <span class="card-title">Gallery</span>
+                    <span class="card-desc">Update School photos and events</span>
+                    <div style="margin-top: 15px; font-size: 11px; background: rgba(44, 182, 125, 0.2); padding: 5px 15px; border-radius: 20px; color: #2cb67d; font-weight: bold;">OPEN GALLERY</div>
+                </div>
+
+                <div class="card" onclick="window.location.href='contact_management.html'">
+                    <span class="card-icon">📞</span>
+                    <span class="card-title">Staff & Contacts</span>
+                    <span class="card-desc">Add teachers, pictures and contact info</span>
+                    <div style="margin-top: 15px; font-size: 11px; background: rgba(243, 156, 18, 0.2); padding: 5px 15px; border-radius: 20px; color: #f39c12; font-weight: bold;">MANAGE STAFF</div>
+                </div>
+
+                <div class="card" onclick="window.location.href='teacher_management.html'">
+                    <span class="card-icon">🛡️</span>
+                    <span class="card-title">Teacher Management</span>
+                    <span class="card-desc">Add teachers, edit details, and control access</span>
+                    
+                    <div style="margin-top: 15px; font-size: 11px; background: rgba(243, 156, 18, 0.2); padding: 5px 15px; border-radius: 20px; color: #f39c12; font-weight: bold;">MANAGE TEACHERS</div>
+                </div>
+
+                <div class="card" onclick="openBulletinEditor()" style="background: rgba(44, 182, 125, 0.05);">
+                    <span class="card-icon">📢</span>
+                    <span class="card-title" style="color: #2cb67d;">Home Bulletin</span>
+                    <span class="card-desc">Manage Weekly Timings & Holiday Alerts</span>
+                    <div style="margin-top: 15px; font-size: 10px; background: rgba(44, 182, 125, 0.2); padding: 5px 10px; border-radius: 5px; color: #2cb67d; font-weight: bold;">LIVE UPDATES</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="bulletinEditor">
+        <div class="editor-container">
+            <div class="flex-row">
+                <h2 style="color: #7f5af0; font-size: 20px;">🏠 Home Page Bulletin</h2>
+                <button onclick="closeBulletinEditor()" style="background:none; border:none; color:white; font-size:30px; cursor:pointer;">&times;</button>
+            </div>
+
+            <div class="section-box">
+                <div class="flex-row"><b>📅 Weekly Timing</b><label class="switch"><input type="checkbox" id="showT"><span class="slider"></span></label></div>
+                <div class="day-grid">
+                    <div>Mon<input id="day1" class="inp" placeholder="8-1:30"></div>
+                    <div>Tue<input id="day2" class="inp"></div>
+                    <div>Wed<input id="day3" class="inp"></div>
+                    <div>Thu<input id="day4" class="inp"></div>
+                    <div>Fri<input id="day5" class="inp" placeholder="8-12:00"></div>
+                    <div>Sat<input id="day6" class="inp"></div>
+                    <div>Sun<input id="day7" class="inp" placeholder="Off"></div>
+                </div>
+            </div>
+
+            <div class="section-box">
+                <div class="flex-row"><b>🏖️ Holiday Tracker</b><label class="switch"><input type="checkbox" id="showH"><span class="slider"></span></label></div>
+                <input id="hName" class="inp" placeholder="Holiday Title (e.g. Winter Break)">
+                <div style="display:flex; gap:15px; margin-top:10px;">
+                    <div style="flex:1">Closed From:<input type="date" id="dC" class="inp"></div>
+                    <div style="flex:1">Opening On:<input type="date" id="dO" class="inp"></div>
+                </div>
+            </div>
+
+            <div class="section-box">
+                <div class="flex-row"><b>👕 Uniform Advice</b><label class="switch"><input type="checkbox" id="showU"><span class="slider"></span></label></div>
+                <input id="uText" class="inp" placeholder="e.g. Full Winter Uniform with Blazer">
+            </div>
+
+            <div class="section-box">
+                <div class="flex-row"><b>🚨 Live Alerts</b><label class="switch"><input type="checkbox" id="showA"><span class="slider"></span></label></div>
+                <input id="aMsgs" class="inp" placeholder="Enter alerts separated by comma ,">
+            </div>
+
+            <button class="save-btn" onclick="saveBulletin()">UPDATE HOME PAGE</button>
+        </div>
+    </div>
+
+    <script>
+        /* SCRIPT LOGIC REMAINS 100% THE SAME */
+        function openBulletinEditor() { document.getElementById('bulletinEditor').style.display = 'flex'; }
+        function closeBulletinEditor() { document.getElementById('bulletinEditor').style.display = 'none'; }
+
+        function saveBulletin() {
+            const data = {
+                times: [day1, day2, day3, day4, day5, day6, day7].map(d => document.getElementById(d.id).value),
+                showTiming: showT.checked,
+                hName: hName.value, dClose: dC.value, dOpen: dO.value, showHoliday: showH.checked,
+                uniform: uText.value, showUniform: showU.checked,
+                alerts: aMsgs.value.split(','), showAlerts: showA.checked
+            };
+            localStorage.setItem('school_info', JSON.stringify(data));
+            alert("✅ Home Bulletin Updated!");
+            closeBulletinEditor();
+        }
+
+        function uploadLogo(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    document.getElementById('logoDisplay').src = e.target.result;
+                    localStorage.setItem('savedLogo', e.target.result);
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function updateBadge() {
+            const suggestions = JSON.parse(localStorage.getItem('suggestions_db')) || [];
+            const unseenCount = suggestions.filter(s => s.seen === false || s.seen === undefined).length;
+            const badge = document.getElementById('badgeCount');
+            if (badge && unseenCount > 0) {
+                badge.style.display = 'flex';
+                badge.innerText = unseenCount;
+            }
+        }
+
+        window.onload = function() {
+            const savedLogo = localStorage.getItem('savedLogo');
+            if (savedLogo) document.getElementById('logoDisplay').src = savedLogo;
+            
+            const info = JSON.parse(localStorage.getItem('school_info'));
+            if(info) {
+                info.times.forEach((t, i) => document.getElementById('day'+(i+1)).value = t);
+                showT.checked = info.showTiming; hName.value = info.hName || '';
+                dC.value = info.dClose || ''; dO.value = info.dOpen || '';
+                showH.checked = info.showHoliday; uText.value = info.uniform || '';
+                showU.checked = info.showUniform; aMsgs.value = info.alerts ? info.alerts.join(',') : '';
+                showA.checked = info.showAlerts;
+            }
+            updateBadge();
+        };
+    </script>
+</body>
+</html>

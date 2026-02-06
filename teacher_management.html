@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Management - GGPS Dinga Korai</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+        
+        body {
+            min-height: 100vh; background: linear-gradient(180deg, #0f172a, #020617);
+            color: white; overflow-x: hidden; display: flex; flex-direction: column;
+        }
+
+        /* --- Branding Header --- */
+        header {
+            height: auto; min-height: 95px; background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(20px);
+            display: flex; align-items: center; padding: 15px 30px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0; flex-wrap: wrap; gap: 15px;
+        }
+        .school-info { flex-grow: 1; min-width: 250px; }
+        .school-name { font-size: clamp(14px, 4vw, 18px); font-weight: 800; background: linear-gradient(90deg, #7f5af0, #2cb67d); -webkit-background-clip: text; color: transparent; }
+
+        .main-wrapper { display: flex; flex: 1; flex-direction: row; }
+        
+        /* --- Sidebar Responsive --- */
+        nav {
+            width: 240px; background: rgba(255, 255, 255, 0.02); border-right: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 20px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;
+        }
+
+        .nav-btn {
+            width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);
+            background: transparent; color: white; cursor: pointer; text-align: left; transition: 0.3s;
+        }
+        .nav-btn:hover { background: rgba(127, 90, 240, 0.2); }
+
+        /* --- Content Area --- */
+        .content { flex: 1; padding: clamp(15px, 4vw, 30px); min-width: 0; position: relative; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px; }
+
+        .add-teacher-btn {
+            background: #2cb67d; color: white; border: none; padding: 12px 25px;
+            border-radius: 10px; cursor: pointer; font-weight: 800;
+        }
+
+        /* --- Table Responsive --- */
+        .table-container { width: 100%; overflow-x: auto; background: rgba(255,255,255,0.03); border-radius: 15px; }
+        table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        th, td { padding: 14px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 13px; }
+        th { background: rgba(127, 90, 240, 0.1); color: #7f5af0; text-transform: uppercase; }
+
+        .cred-box { background: rgba(127, 90, 240, 0.1); padding: 5px 8px; border-radius: 6px; font-family: monospace; border: 1px solid rgba(127, 90, 240, 0.2); display: inline-block; }
+
+        /* Switch Styling */
+        .switch { position: relative; display: inline-block; width: 34px; height: 18px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ff4757; transition: .4s; border-radius: 20px; }
+        .slider:before { position: absolute; content: ""; height: 12px; width: 12px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #2cb67d; }
+        input:checked + .slider:before { transform: translateX(16px); }
+
+        /* Modal Responsive */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(10px);
+            display: none; align-items: center; justify-content: center; z-index: 1000; padding: 15px;
+        }
+        .modal-content {
+            background: #1e293b; padding: clamp(15px, 5vw, 30px); border-radius: 25px; width: 100%; max-width: 600px;
+            border: 1px solid rgba(255,255,255,0.1); max-height: 90vh; overflow-y: auto;
+        }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px; }
+        .form-group label { display: block; font-size: 11px; margin-bottom: 5px; color: #2cb67d; font-weight: 600; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155;
+            background: #0f172a; color: white; outline: none;
+        }
+        .auth-box { grid-column: 1 / -1; background: rgba(127, 90, 240, 0.05); padding: 15px; border-radius: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; border: 1px dashed #7f5af0; }
+        .radio-group { display: flex; gap: 20px; padding: 5px 0; }
+        .btn-row { display: flex; gap: 10px; margin-top: 25px; flex-wrap: wrap; }
+        .save-btn { flex: 2; min-width: 150px; background: #2cb67d; border: none; padding: 12px; border-radius: 10px; color: white; cursor: pointer; font-weight: bold; }
+        .cancel-btn { flex: 1; min-width: 100px; background: #ff4757; border: none; padding: 12px; border-radius: 10px; color: white; cursor: pointer; }
+
+        /* Media Queries */
+        @media (max-width: 850px) {
+            .main-wrapper { flex-direction: column; }
+            nav { width: 100%; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.05); flex-direction: row; overflow-x: auto; white-space: nowrap; padding: 10px 15px; }
+            .nav-btn { width: auto; }
+            nav .nav-btn:last-child { margin-top: 0 !important; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <img id="hLogo" src="https://via.placeholder.com/60" style="border-radius:50%; border:2px solid #7f5af0; width:60px; height:60px; object-fit:cover;">
+    <div class="school-info">
+        <div class="school-name">DEVELOPED BY TAUSEEF AJMAL LAGHARI - STAFF MANAGEMENT</div>
+        <div style="font-size:12px; color:#2cb67d;">EMIS CODE: -------</div>
+    </div>
+</header>
+
+<div class="main-wrapper">
+    <nav>
+        <button class="nav-btn" onclick="window.location.href='admin_dashboard.html'">🏠 Home</button>
+        <button class="nav-btn" onclick="location.reload()">🔄 Refresh</button>
+        <button class="nav-btn" style="margin-top:auto; color:#ff4757; border-color:#ff4757;" onclick="logout()">🚪 Logout</button>
+    </nav>
+
+    <main class="content">
+        <div class="top-bar">
+            <h2>Teacher Directory</h2>
+            <button class="add-teacher-btn" onclick="openModal()">+ Add Teacher</button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Access</th>
+                        <th>Teacher Name</th>
+                        <th>Gender</th>
+                        <th>Credentials</th>
+                        <th>Class</th>
+                        <th>Contact</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="teacherTableBody"></tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<div id="teacherModal" class="modal">
+    <div class="modal-content">
+        <h3 id="modalTitle" style="color:#7f5af0;">Register Teacher</h3>
+        <input type="hidden" id="editIndex">
+        <div class="form-grid">
+            <div class="form-group"><label>Name*</label><input type="text" id="tName"></div>
+            <div class="form-group"><label>Father/Husband Name*</label><input type="text" id="tFather"></div>
+            <div class="form-group" style="grid-column: 1 / -1;"><label>Gender*</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="gender" value="Female" checked> Female</label>
+                    <label><input type="radio" name="gender" value="Male"> Male</label>
+                </div>
+            </div>
+            <div class="auth-box">
+                <div class="form-group"><label>Username*</label><input type="text" id="tUser"></div>
+                <div class="form-group"><label>Password*</label><input type="text" id="tPass"></div>
+            </div>
+            <div class="form-group"><label>Contact Number*</label><input type="text" id="tContact"></div>
+            <div class="form-group"><label>Class Incharge*</label>
+                <select id="tClass">
+                    <option value="Nursery">Nursery</option><option value="Prep">Prep</option>
+                    <option value="1">Class 1</option><option value="2">Class 2</option>
+                    <option value="3">Class 3</option><option value="4">Class 4</option>
+                    <option value="5">Class 5</option><option value="6">Class 6</option>
+                    <option value="7">Class 7</option><option value="8">Class 8</option>
+                    <option value="9">Class 9</option><option value="10">Class 10</option>
+                </select>
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;"><label>Home Address</label><input type="text" id="tAddress"></div>
+        </div>
+        <div class="btn-row">
+            <button class="save-btn" onclick="saveTeacher()">Save Teacher Data</button>
+            <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* JAVASCRIPT LOGIC REMAINS 100% UNCHANGED */
+    let teachers = JSON.parse(localStorage.getItem('teacher_db')) || [];
+
+    function loadLogo() {
+        const savedLogo = localStorage.getItem('savedLogo');
+        if(savedLogo) {
+            document.getElementById('hLogo').src = savedLogo;
+        }
+    }
+
+    function renderTable() {
+        const body = document.getElementById('teacherTableBody');
+        body.innerHTML = '';
+        teachers.forEach((t, index) => {
+            body.innerHTML += `
+                <tr>
+                    <td>
+                        <label class="switch">
+                            <input type="checkbox" ${t.access !== false ? 'checked' : ''} onchange="toggleAccess(${index})">
+                            <span class="slider"></span>
+                        </label>
+                    </td>
+                    <td><b>${t.name}</b><br><small style="opacity:0.6">${t.address || 'No Address'}</small></td>
+                    <td>${t.gender || 'Female'}</td>
+                    <td><div class="cred-box">U: ${t.user}<br>P: ${t.pass}</div></td>
+                    <td>${t.class}</td>
+                    <td>${t.contact}</td>
+                    <td>
+                        <button onclick="editTeacher(${index})" style="background:none; border:none; cursor:pointer;">✏️</button>
+                        <button onclick="deleteTeacher(${index})" style="background:none; border:none; cursor:pointer; margin-left:8px;">🗑️</button>
+                    </td>
+                </tr>`;
+        });
+    }
+
+    function toggleAccess(index) {
+        let adminPass = prompt("Enter Admin Pass (123):");
+        if(adminPass === "123") {
+            teachers[index].access = !teachers[index].access;
+            localStorage.setItem('teacher_db', JSON.stringify(teachers));
+
+            if (teachers[index].access === false) {
+                localStorage.setItem('teacher_access', 'disabled');
+            } else {
+                const anyDisabled = teachers.some(t => t.access === false);
+                if (!anyDisabled) {
+                    localStorage.setItem('teacher_access', 'enabled');
+                }
+            }
+            alert("Status Updated Successfully");
+        }
+        renderTable();
+    }
+
+    function saveTeacher() {
+        const name = document.getElementById('tName').value;
+        const user = document.getElementById('tUser').value.trim().toLowerCase();
+        const pass = document.getElementById('tPass').value;
+        const editIndex = document.getElementById('editIndex').value;
+
+        if(!name || !user || !pass) return alert("Fill mandatory fields!");
+
+        const teacherData = {
+            name, father: document.getElementById('tFather').value,
+            gender: document.querySelector('input[name="gender"]:checked').value,
+            user, pass, contact: document.getElementById('tContact').value,
+            class: document.getElementById('tClass').value,
+            address: document.getElementById('tAddress').value,
+            access: (editIndex !== "") ? teachers[editIndex].access : true
+        };
+
+        if(editIndex === "") teachers.push(teacherData);
+        else teachers[editIndex] = teacherData;
+
+        localStorage.setItem('teacher_db', JSON.stringify(teachers));
+        closeModal();
+        renderTable();
+    }
+
+    function openModal() { document.getElementById('teacherModal').style.display = 'flex'; resetForm(); }
+    function closeModal() { document.getElementById('teacherModal').style.display = 'none'; }
+    
+    function editTeacher(index) {
+        const t = teachers[index];
+        document.getElementById('tName').value = t.name;
+        document.getElementById('tFather').value = t.father;
+        document.getElementById('tUser').value = t.user;
+        document.getElementById('tPass').value = t.pass;
+        document.getElementById('tContact').value = t.contact;
+        document.getElementById('tClass').value = t.class;
+        document.getElementById('tAddress').value = t.address;
+        document.getElementById('editIndex').value = index;
+        document.querySelector(`input[name="gender"][value="${t.gender}"]`).checked = true;
+        document.getElementById('teacherModal').style.display = 'flex';
+    }
+
+    function deleteTeacher(index) {
+        if(confirm("Delete permanently?")) {
+            teachers.splice(index, 1);
+            localStorage.setItem('teacher_db', JSON.stringify(teachers));
+            renderTable();
+        }
+    }
+
+    function resetForm() {
+        document.getElementById('tName').value = ""; document.getElementById('tUser').value = "";
+        document.getElementById('tPass').value = ""; document.getElementById('editIndex').value = "";
+    }
+
+    function logout() { window.location.href = 'index.html'; }
+
+    window.onload = () => { 
+        loadLogo(); 
+        renderTable(); 
+    };
+</script>
+</body>
+</html>

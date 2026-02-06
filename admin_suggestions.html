@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Principal Suggestion Manager</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+        
+        body {
+            min-height: 100vh; background: linear-gradient(180deg, #0f172a, #020617);
+            color: white; overflow-x: hidden; display: flex; flex-direction: column;
+        }
+
+        /* --- Header --- */
+        header {
+            height: auto; min-height: 95px; background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(20px);
+            display: flex; align-items: center; padding: 15px 30px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            flex-wrap: wrap; gap: 15px;
+        }
+
+        .logo-area img { 
+            height: 65px; width: 65px; border-radius: 50%; 
+            border: 2px solid #7f5af0; object-fit: cover; display: block;
+        }
+
+        .school-info { flex-grow: 1; min-width: 200px; }
+        .school-name { font-size: 18px; font-weight: 800; background: linear-gradient(90deg, #7f5af0, #2cb67d); -webkit-background-clip: text; color: transparent; }
+
+        .main-wrapper { display: flex; flex: 1; flex-direction: row; }
+
+        /* Sidebar Responsive */
+        nav {
+            width: 250px; background: rgba(255, 255, 255, 0.02); border-right: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 20px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;
+        }
+
+        .nav-btn {
+            width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);
+            background: transparent; color: white; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 10px; transition: 0.3s; font-size: 14px;
+        }
+        .nav-btn:hover { background: rgba(127, 90, 240, 0.2); }
+
+        /* Content Area Responsive */
+        .content { flex: 1; padding: clamp(15px, 4vw, 30px); min-width: 0; }
+
+        .table-container { 
+            background: rgba(255,255,255,0.02); border-radius: 20px; border: 1px solid rgba(255,255,255,0.05); 
+            overflow-x: auto; width: 100%;
+        }
+        
+        table { width: 100%; border-collapse: collapse; min-width: 900px; } 
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 13px; }
+        th { background: rgba(127, 90, 240, 0.15); color: #7f5af0; text-transform: uppercase; font-size: 11px; letter-spacing: 1px; }
+
+        .msg-box-wrap { 
+            word-wrap: break-word; 
+            white-space: normal; 
+            overflow: visible; 
+            line-height: 1.6;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .status-pill { padding: 4px 12px; border-radius: 50px; font-size: 10px; font-weight: 800; display: inline-block; }
+        .pending { background: #f39c1233; color: #f39c12; }
+        .approved { background: #2cb67d33; color: #2cb67d; }
+        .rejected { background: #ff475733; color: #ff4757; }
+
+        .reply-box { width: 100%; background: #ffffff; color: #020617; border: none; padding: 8px; border-radius: 8px; font-size: 12px; margin-bottom: 5px; outline: none; min-height: 60px; resize: vertical; }
+        
+        .btn-group { display: flex; gap: 5px; flex-wrap: wrap; }
+        .action-btn { padding: 6px 10px; border-radius: 6px; border: none; cursor: pointer; font-size: 10px; font-weight: bold; color: white; flex: 1; text-align: center; }
+
+        .contact-link { color: #2cb67d; text-decoration: none; font-weight: 600; transition: 0.2s; white-space: nowrap; }
+        .contact-link:hover { color: #7f5af0; text-decoration: underline; }
+
+        /* Media Queries for Screens */
+        @media (max-width: 850px) {
+            .main-wrapper { flex-direction: column; }
+            nav { width: 100%; border-right: none; border-bottom: 1px solid rgba(255, 255, 255, 0.05); flex-direction: row; overflow-x: auto; white-space: nowrap; padding: 10px 15px; }
+            .nav-btn { width: auto; padding: 10px 15px; }
+            header { padding: 15px; }
+        }
+
+        @media (max-width: 480px) {
+            .school-name { font-size: 16px; }
+            #liveClock { width: 100%; margin-top: 5px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area"><img id="headerLogo" src="https://via.placeholder.com/65" alt="Logo"></div>
+        <div class="school-info">
+            <div class="school-name">SUGGESTIONS MANAGER</div>
+        </div>
+        <div style="font-size: 14px; font-weight: bold; color: #2cb67d; margin-right: 20px;" id="liveClock"></div>
+    </header>
+
+    <div class="main-wrapper">
+        <nav>
+            <button class="nav-btn" onclick="window.location.href='admin_dashboard.html'">🏠 Dashboard</button>
+            <button class="nav-btn" onclick="renderTable('all')">📜 Full History</button>
+            <button class="nav-btn" onclick="renderTable('new')">🔔 Unseen <span id="newCount" style="color:#ff4757">0</span></button>
+            <button class="nav-btn" onclick="window.location.href='admin_dashboard.html'">🔙 Back</button>
+            <button class="nav-btn" onclick="window.location.href='index.html'" style="margin-top:auto; color:#ff4757;">🚪 Logout</button>
+        </nav>
+
+        <main class="content">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">Sr.</th>
+                            <th style="width: 140px;">Date & Time</th>
+                            <th style="width: 180px;">Sender Info</th>
+                            <th>Subject & Suggestion</th>
+                            <th style="width: 100px;">Status</th>
+                            <th style="width: 200px;">Admin Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sugTableBody"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        /* ALL JAVASCRIPT LOGIC IS 100% UNCHANGED */
+        let db = JSON.parse(localStorage.getItem('suggestions_db')) || [];
+
+        function renderTable(filter = 'all') {
+            const body = document.getElementById('sugTableBody');
+            body.innerHTML = '';
+            
+            let list = (filter === 'new') ? db.filter(s => !s.seen) : db;
+            list.sort((a,b) => b.id - a.id);
+
+            list.forEach((s, index) => {
+                const date = new Date(s.id).toLocaleString('en-PK');
+                body.innerHTML += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td style="font-size:11px; opacity:0.7;">${date}</td>
+                        <td>
+                            <b>${s.name}</b><br>
+                            <a href="tel:${s.mobile}" class="contact-link" title="Click to Call">📞 ${s.mobile}</a><br>
+                            <a href="mailto:${s.email}" class="contact-link" title="Click to Email">✉️ ${s.email || 'No Email'}</a>
+                        </td>
+                        <td>
+                            <div style="color:#7f5af0; font-size:11px; font-weight:bold; margin-bottom:5px;">${s.subject}</div>
+                            <div class="msg-box-wrap">${s.message}</div>
+                        </td>
+                        <td><span class="status-pill ${s.status}">${s.status.toUpperCase()}</span></td>
+                        <td>
+                            <textarea id="reply-${index}" class="reply-box" placeholder="Reply/Reason...">${s.reply || ''}</textarea>
+                            <div class="btn-group">
+                                <button class="action-btn" style="background:#2cb67d" onclick="takeAction(${index}, 'approved')">Approve</button>
+                                <button class="action-btn" style="background:#f39c12" onclick="takeAction(${index}, 'rejected')">Reject</button>
+                                <button class="action-btn" style="background:#ff4757" onclick="deleteSug(${index})">Del</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            updateBadge();
+        }
+
+        function takeAction(idx, status) {
+            db[idx].status = status;
+            db[idx].reply = document.getElementById(`reply-${idx}`).value;
+            db[idx].seen = true;
+            saveData();
+        }
+
+        function deleteSug(idx) {
+            if(confirm("Delete permanently?")) {
+                db.splice(idx, 1);
+                saveData();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('suggestions_db', JSON.stringify(db));
+            renderTable();
+        }
+
+        function updateBadge() {
+            const unseen = db.filter(s => !s.seen).length;
+            document.getElementById('newCount').innerText = unseen;
+        }
+
+        function checkNotifications() {
+            const unseenCount = db.filter(s => !s.seen).length;
+            if (unseenCount > 0) {
+                setTimeout(() => {
+                    alert(`🔔 Notification:\nPrincipal Sir, you have ${unseenCount} new suggestion(s) to review.`);
+                }, 1000);
+            }
+        }
+
+        setInterval(() => { document.getElementById('liveClock').innerText = new Date().toLocaleTimeString(); }, 1000);
+
+        window.onload = () => {
+            const logo = localStorage.getItem('savedLogo');
+            if(logo) document.getElementById('headerLogo').src = logo;
+            renderTable();
+            checkNotifications();
+        };
+    </script>
+</body>
+</html>
